@@ -1,0 +1,269 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* 学术档案风（editorial-archive）：暖纸底 + 墨色字 + 单一强调色。
+     配色与字号取自 design-system.json，变量名保持旧名以兼容现有组件，
+     新增的 ink-3 / ink-4 / line-soft / moss-wash 是新规范里才有的层级。 */
+  --paper: #f1efe8;
+  --paper-soft: #f8f7f2;
+  --surface: #ffffff;
+  --ink: #171b19;
+  --ink-soft: #545d58;
+  --ink-3: #8b928d;
+  --ink-4: #b5bab5;
+  --moss: #2b5a4a;
+  --moss-deep: #1d4136;
+  --moss-tint: rgba(43, 90, 74, 0.07);
+  --clay: #9d5a35;
+  --clay-tint: #f5ece4;
+  --line: rgba(23, 27, 25, 0.1);
+  --line-soft: rgba(23, 27, 25, 0.055);
+  --line-strong: rgba(23, 27, 25, 0.16);
+  --mist: #eceae3;
+  --warn: #8a6a1f;
+  --danger: #a3402f;
+  --danger-tint: #f7e9e5;
+  --verify: #2f6f9f;
+  --verify-tint: #e9f0f6;
+  --press: rgba(23, 27, 25, 0.022);
+
+  /* 展示级用宋体、功能级用黑体 —— 规范里最关键的区分，
+     宋体只出现在页标题/实验名/凭证日期这类"展示"文字上 */
+  --font-sans: "Noto Sans SC", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI",
+    "Microsoft YaHei", "Source Han Sans SC", system-ui, -apple-system, sans-serif;
+  --font-serif: "Noto Serif SC", "Songti SC", "Source Han Serif SC", Georgia, serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Consolas", monospace;
+
+  /* 动效：起手快、收尾缓，可被手指打断 */
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* 数据类文字统一等宽数字，避免倒计时跳动 */
+  .num {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  ::selection {
+    background: var(--moss-tint);
+    color: var(--moss-deep);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--moss);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  button {
+    font: inherit;
+  }
+
+  input,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #9aa5a0;
+  }
+}
+
+@layer components {
+  .page {
+    @apply mx-auto w-full max-w-[480px] min-h-dvh bg-paper;
+  }
+
+  /* 手机壳以外的区域保持同样的纸色，避免大屏出现白边 */
+  .shell {
+    @apply mx-auto flex min-h-dvh w-full max-w-[480px] flex-col bg-paper;
+  }
+
+  .card {
+    /* 白卡不描边，靠 1px 极轻轮廓让它在纸底上不飘（反模式 A1：禁大范围柔光） */
+    @apply rounded-card bg-surface p-4 shadow-outline;
+  }
+
+  /* ── 排版：展示级用宋体，功能级用黑体 ─────────────────────
+     宋体只出现在页标题 / 实验名 / 日期这类"展示"文字上，
+     正文和功能标题保持黑体，否则读起来费劲（原则 P3） */
+  .display-title {
+    @apply font-serif text-ink;
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 1.26;
+    letter-spacing: 0.015em;
+  }
+
+  .display-title-sm {
+    @apply font-serif text-ink;
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 1.34;
+    letter-spacing: 0.012em;
+  }
+
+  .eyebrow {
+    @apply text-ink-3;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.16em;
+  }
+
+  .card-title {
+    @apply text-ink;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.42;
+    letter-spacing: -0.005em;
+  }
+
+  .row-title {
+    @apply text-ink;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: -0.005em;
+  }
+
+  .body-text {
+    @apply text-ink-soft;
+    font-size: 13.5px;
+    font-weight: 400;
+    line-height: 1.66;
+  }
+
+  .meta-text {
+    @apply text-ink-3;
+    font-size: 11.5px;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  /* ── 文件页：一组行共用一张白纸，用发丝线分隔 ─────────────
+     卡片堆叠是模板感最强的结构（反模式 A4），
+     所以列表不再是"每项一张带阴影的卡"，而是一页带分隔线的清单 */
+  .file-sheet {
+    @apply overflow-hidden rounded-card bg-surface shadow-outline;
+  }
+
+  .file-row {
+    @apply block w-full text-left;
+    padding: 16px 16px 15px;
+    border-top: 1px solid var(--line-soft);
+  }
+
+  .file-row:first-child {
+    border-top: 0;
+  }
+
+  .file-row:active {
+    background: var(--press);
+  }
+
+  .chip {
+    @apply inline-flex items-center rounded-[4px] px-1.5 py-0.5 text-xs leading-[17px] whitespace-nowrap;
+  }
+
+  .hairline {
+    @apply border-t border-line;
+  }
+
+  .section-title {
+    @apply text-[13px] font-semibold tracking-[0.01em] text-ink-soft;
+  }
+
+  .press {
+    @apply transition-transform duration-100 active:scale-[0.985];
+  }
+
+  .press-none {
+    transform: none !important;
+  }
+
+  .scroll-x {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .scroll-x::-webkit-scrollbar {
+    display: none;
+  }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .tabbar-space {
+    padding-bottom: calc(56px + env(safe-area-inset-bottom) + 12px);
+  }
+
+  /* 底部同时有 Tab 栏和固定操作条时用这个 */
+  .with-actionbar {
+    padding-bottom: calc(56px + 64px + env(safe-area-inset-bottom) + 12px);
+  }
+
+  .actionbar-space {
+    /* 底部操作条是 h-16（64px）+ 上下内边距，留 76 才不会被压住半行 */
+    padding-bottom: calc(76px + env(safe-area-inset-bottom) + 20px);
+  }
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(180deg, #eceee8 0%, #e4e7e0 100%);
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
+  border-radius: 6px;
+}
+
+/* 圆形骨架（头像位）。
+   必须和 .skeleton 同层写：.skeleton 不在 @layer 里，
+   优先级高于 Tailwind 的 rounded-full，靠工具类改不过来。 */
+.skeleton-round {
+  border-radius: 9999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
