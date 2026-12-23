@@ -34,6 +34,8 @@ if not defined NODE (
 )
 for %%i in ("%NODE%") do set "NODE_DIR=%%~dpi"
 set "NPM=%NODE_DIR%npm.cmd"
+rem 把 node 所在目录加进 PATH：否则 npm 跑 prisma preinstall 时子进程找不到 node
+set "PATH=%NODE_DIR%;%PATH%"
 echo [1/7] Node.js:  %NODE%
 
 rem ============================================================
